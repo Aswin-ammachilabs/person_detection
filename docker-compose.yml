@@ -1,0 +1,83 @@
+services:
+  input_source:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        - PLATFORM=linux/arm/v7
+    command: python input_source.py
+    volumes:
+      - ./detections:/app/detections
+    environment:
+      - TELEGRAM_BOT_TOKEN=8240057493:AAFSWU8jPyx_DpLvGbHU30yPPnH5bkpyAzU
+      - TELEGRAM_CHAT_ID=-1002862896565
+    networks:
+      - app-network
+    depends_on:
+      - broker
+  broker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        - PLATFORM=linux/arm/v7
+    command: python broker.py
+    networks:
+      - app-network
+  worker1:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        - PLATFORM=linux/arm/v7
+    command: python worker.py
+    volumes:
+      - ./detections:/app/detections
+    networks:
+      - app-network
+    depends_on:
+      - broker
+    deploy:
+      resources:
+        limits:
+          cpus: '0.3'
+          memory: 256M
+  worker2:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        - PLATFORM=linux/arm/v7
+    command: python worker.py
+    volumes:
+      - ./detections:/app/detections
+    networks:
+      - app-network
+    depends_on:
+      - broker
+    deploy:
+      resources:
+        limits:
+          cpus: '0.3'
+          memory: 256M
+  worker3:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        - PLATFORM=linux/arm/v7
+    command: python worker.py
+    volumes:
+      - ./detections:/app/detections
+    networks:
+      - app-network
+    depends_on:
+      - broker
+    deploy:
+      resources:
+        limits:
+          cpus: '0.3'
+          memory: 256M
+networks:
+  app-network:
+    driver: bridge
